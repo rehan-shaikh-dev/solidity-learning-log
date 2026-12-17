@@ -1,14 +1,17 @@
-// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.18; //solidity version 
+//SPDX-License-Identifier:MIT
+pragma solidity ^0.8.18;
 
 contract SimpleStorage{
-   uint256  myFavoriteNumber;
+    struct Person{
+        string name;
+        uint256 favoriteNumber;
+    }
+    Person[] public listOfPeople;
 
-   function store(uint256 _favoriteNumber) public {
-    myFavoriteNumber = _favoriteNumber;
-   }
+    mapping(string=>uint256) public NameToFavoriteNumber;
 
-   function retrieve() public view returns(uint256){
-    return myFavoriteNumber;
-   }
+    function addPerson(string memory name , uint256 favoriteNumber) public {
+        listOfPeople.push(Person(name,favoriteNumber));
+        NameToFavoriteNumber[name] = favoriteNumber;
+    }
 }
