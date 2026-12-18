@@ -3,8 +3,8 @@ pragma solidity ^0.8.18;
 
 contract OwnedStorage{
 
-    address public owner;
-    uint256 favoriteNumber = 16;
+    address public immutable owner;
+    uint256 private favoriteNumber = 16;
 
     constructor(){
         owner = msg.sender;
@@ -19,11 +19,11 @@ contract OwnedStorage{
         _;
     }
 
-    event NumberUpdated(address byWho);
+    event NumberUpdated(address byWho , uint256 newValue);
 
     function setNumber(uint256 _favoriteNumber) public onlyOwner{
         favoriteNumber = _favoriteNumber;
-        emit NumberUpdated(msg.sender);
+        emit NumberUpdated(msg.sender,_favoriteNumber);
     }
     
     function retrieve() public view returns(uint256) {
