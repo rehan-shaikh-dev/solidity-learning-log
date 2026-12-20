@@ -1,50 +1,55 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.18;
 
-contract TipJar{
+contract TipJar {
+    // State variables
     address public immutable owner;
 
-    
+    // Events
+    event TipReceived(address from, uint256 amount);
+    event Withdrawn(address to, uint256 amount);
 
-    constructor(){
-        owner = msg.sender;
-    }
+    // Errors
     error NotOwner();
+    error ZeroAmount();
+    error TransferFailed();
+    error NothingToWithdraw();
 
-    modifier onlyOwner(){
-        if (msg.sender != owner){
-            revert NotOwner(); // Reject if not the owner
+    // Modifier
+    modifier onlyOwner() {
+        if (msg.sender != owner) {
+            revert NotOwner();
         }
         _;
     }
 
-    error ZeroAmount();
+    // Constructor
+    constructor() {
+        owner = msg.sender;
+    }
 
-    event TipReceived(address from, uint256 amount);
-
+    // Functions
     function tip() public payable {
         if (msg.value == 0) {
-            revert ZeroAmount(); // Reject calls that send 0 ETH
-
+            revert ZeroAmount();
         }
         emit TipReceived(msg.sender, msg.value);
     }
 
-    error TransferFailed();
-
-    event Withdrawn(address to, uint256 amount);
-
     function withdraw() public onlyOwner {
         uint256 amount = address(this).balance;
+        if (amount == 0) {
+            revert NothingToWithdraw();
+        }
+
         (bool success, ) = owner.call{value: amount}("");
         if (!success) {
             revert TransferFailed();
         }
-        emit Withdrawn(msg.sender,amount);
-    } 
-
-    function getBalance() public view returns(uint256){
-        return address(this).balance;
+        emit Withdrawn(owner, amount);
     }
 
+    function getBalance() public view returns (uint256) {
+        return address(this).balance;
+    }
 }
